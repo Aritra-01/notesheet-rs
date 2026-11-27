@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoteSheet — Dark slides to print-ready sheets</title>
+<meta name="description" content="Turn dark lecture slides and blackboard PDFs into clean, print-ready white sheets. N-up layouts, booklets, and smart inversion — all in your browser, with zero uploads.">
+<meta name="theme-color" content="#0b0f1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Crect x='6' y='7' width='20' height='8' rx='2' fill='%2334d399'/%3E%3Crect x='6' y='18' width='20' height='8' rx='2' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="8" fill="#111827"/><rect x="6" y="7" width="20" height="7" rx="2" fill="#34d399"/><rect x="6" y="17" width="20" height="8" rx="2" fill="#f8fafc"/></svg>
+      </span>
+      <span class="brand-name">Note<strong>Sheet</strong></span>
+    </a>
+    <span class="pill" id="engine-pill"><i></i><span id="engine-text">Rust engine</span></span>
+    <a class="ghost-link" href="https://github.com/Aritra-01/notesheet-rs" target="_blank" rel="noopener">Source</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Dark slides in · print-ready sheets out</p>
+      <h1>Stop burning ink<br>on black slides.</h1>
+      <p class="sub">
+        Drop dark lecture slides, tablet captures or blackboard scans. NoteSheet inverts them to
+        crisp white pages, packs 1–8 per sheet, or folds them into a saddle-stitched booklet.
+        Everything runs in your browser — the file never leaves your device.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap app" id="app">
+    <!-- 1. Files -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="step">1</span> Add your slides</h2>
+        <span class="muted small" id="file-summary"></span>
+      </div>
+
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose PDF files">
+        <input type="file" id="file-input" accept=".pdf,application/pdf" multiple hidden>
+        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" class="dz-icon">
+          <path d="M20 27V9m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 26v4.5A2.5 2.5 0 0 0 10.5 33h19A2.5 2.5 0 0 0 32 30.5V26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <p class="dz-title">Drop PDFs here</p>
+        <p class="dz-sub">or <span class="dz-browse">browse</span> · multiple files are merged</p>
+      </div>
+
+      <ul class="file-list" id="file-list" aria-live="polite"></ul>
+
+      <div class="pages-bar" id="pages-bar" hidden>
+        <div class="pages-actions">
+          <button class="mini" data-select="all" type="button">All</button>
+          <button class="mini" data-select="none" type="button">None</button>
+          <button class="mini" data-select="flip" type="button">Flip</button>
+          <input class="mini-input" id="range-input" placeholder="1, 4-6, 12" aria-label="Page range">
+          <button class="mini" id="range-apply" type="button">Keep range</button>
+        </div>
+        <span class="muted small" id="selection-count"></span>
+      </div>
+
+      <div class="page-grid" id="page-grid"></div>
+    </div>
+
+    <!-- 2. Settings -->
+    <div class="panel">
+      <div class="panel-head"><h2><span class="step">2</span> Choose the layout</h2></div>
+
+      <div class="field-block">
+        <span class="label">Slides per sheet</span>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span class="label">Paper</span>
+          <select id="paper" class="input">
+            <option value="a4">A4</option>
+            <option value="a5">A5</option>
+            <option value="a3">A3</option>
+            <option value="letter">US Letter</option>
+            <option value="legal">US Legal</option>
+            <option value="original">Match the slide</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Orientation</span>
+          <select id="orientation" class="input">
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Margin <b id="margin-val">10 mm</b></span>
+          <input type="range" id="margin" min="0" max="30" step="1" value="10">
+        </label>
+        <label class="field">
+          <span class="label">Gap <b id="gap-val">4 mm</b></span>
+          <input type="range" id="gap" min="0" max="20" step="1" value="4">
+        </label>
+      </div>
+
+      <div class="field-block">
+        <span class="label">Colour</span>
+        <div class="switches">
+          <label class="switch"><input type="checkbox" id="invert" checked><span>Invert</span></label>
+          <label class="switch"><input type="checkbox" id="whiteBackground" checked><span>Pure white</span></label>
+          <label class="switch"><input type="checkbox" id="preserveImages" checked><span>Keep diagrams</span></label>
+          <label class="switch"><input type="checkbox" id="clearBackground"><span>Clear background</span></label>
+          <label class="switch"><input type="checkbox" id="grayscale"><span>Grayscale</span></label>
+          <label class="switch"><input type="checkbox" id="blackWhite"><span>Black &amp; white</span></label>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <span class="label">Extras</span>
+        <div class="switches">
+          <label class="switch"><input type="checkbox" id="separators"><span>Cut lines</span></label>
+          <label class="switch"><input type="checkbox" id="pageNumbers"><span>Page numbers</span></label>
+          <label class="switch"><input type="checkbox" id="booklet"><span>Booklet</span></label>
+        </div>
+        <label class="field" id="quality-field">
+          <span class="label">Quality</span>
+          <select id="quality" class="input">
+            <option value="low">Draft (1.25×)</option>
+            <option value="medium" selected>Standard (2×)</option>
+            <option value="high">Print (3×)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- 3. Preview -->
+    <div class="panel preview-panel">
+      <div class="panel-head">
+        <h2><span class="step">3</span> Preview &amp; export</h2>
+        <span class="badge" id="pipeline-badge">—</span>
+      </div>
+
+      <div class="preview-stage">
+        <canvas id="preview" width="520" height="720" aria-label="Preview of the first sheet"></canvas>
+        <div class="preview-empty" id="preview-empty">
+          <p>Add a PDF and pick some pages to see the first sheet.</p>
+        </div>
+      </div>
+
+      <p class="stats" id="stats"></p>
+
+      <button class="primary" id="run" type="button" disabled>Build the PDF</button>
+      <p class="error" id="error" role="alert" hidden></p>
+
+      <div class="result" id="result" hidden>
+        <div>
+          <strong id="result-title">Done</strong>
+          <p class="muted small" id="result-sub"></p>
+        </div>
+        <a class="primary small" id="download" download>Download PDF</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap features">
+    <div class="feature">
+      <h3>Nothing is uploaded</h3>
+      <p>The PDF engine is Rust compiled to WebAssembly and runs in this tab. Open DevTools and watch the network tab stay quiet.</p>
+    </div>
+    <div class="feature">
+      <h3>Smart inversion</h3>
+      <p>A cell-grid median pass finds the slide background and keeps embedded screenshots and diagrams the right way up.</p>
+    </div>
+    <div class="feature">
+      <h3>Real imposition</h3>
+      <p>N-up grids, cut lines, page numbers and saddle-stitch booklet ordering — computed, not faked.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>NoteSheet</span>
+    <span class="muted">· MIT · engine v<span id="version">1.0.0</span></span>
+  </div>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
